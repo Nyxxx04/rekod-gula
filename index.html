@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="ms"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Rekod gula darah</title>
-<meta name="claude:search" content="A Malay-language blood glucose logbook laid out like a clinic SMBG form. A person taps the day's scheduled tests, enters readings in mmol/L, and saves a PDF report by week. Large type, a pale mint background, an illustrated park with people along the bottom, a colour for each meal, seven-day grid with today's column in yellow. Also called a diabetes diary or sugar tracker.">
+<meta name="description" content="A Malay-language blood glucose logbook laid out like a clinic SMBG form. A person taps the day's scheduled tests, enters readings in mmol/L, and saves a PDF report by week. Large type, a pale mint background, an illustrated park with people along the bottom, a colour for each meal, seven-day grid with today's column in yellow. Also called a diabetes diary or sugar tracker.">
 <link rel="manifest" href="manifest.webmanifest"><link rel="apple-touch-icon" href="icon-180.png"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#ffffff"><meta name="robots" content="noindex"><meta name="apple-mobile-web-app-title" content="Gula Darah">
 <link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
 <style>
@@ -174,15 +174,7 @@ $('bf').onchange=async()=>{const f=$('bf').files[0];$('bf').value='';if(!f)retur
  if(c&&typeof c==='object'){const p={};for(const x of S)p[x[0]]=(Array.isArray(c.plan?.[x[0]])?c.plan[x[0]]:[]).filter(w=>Number.isInteger(w)&&w>=0&&w<7);const h=x=>typeof x==='number'&&x>4&&x<=33.3;await saveCfg({name:String(c.name||'').slice(0,60),start:[0,1,2,3,4,5,6].includes(c.start)?c.start:0,t1:h(c.t1)?c.t1:7,t2:h(c.t2)?c.t2:8,plan:p})}
  draw();$('bkmsg').textContent=n+' bacaan dipulihkan.'+(kept?' '+kept+' bacaan sedia ada yang berbeza tidak diganti.':'')}catch{draw();$('bkmsg').textContent=FAIL}};
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{});
-async function boot(){draw();dl={save:({filename,data})=>give(filename,data)};return local();const use=n=>window.claude?.use?window.claude.use(n).catch(()=>null):null;
- use('downloads')?.then(d=>{dl=d;if(!d)$('pdfmsg2').textContent='Muat turun PDF perlu log masuk ke Claude.';draw()});
- const slow=setTimeout(()=>say('Masih menyambung. Semak internet jika terlalu lama.'),10000),db=await use('db');if(!db){clearTimeout(slow);return local()}
- let a=0,b=0;const up=()=>{if(a&&b){clearTimeout(slow);if(!ready)say('');ready=true}draw()},bad=()=>{clearTimeout(slow);say('Rekod tidak dapat dibuka. Tutup dan buka semula halaman ini.')};
- store={set:(k,v)=>db.doc(k).set(v),del:k=>db.doc(k).delete()};
- db.doc('settings/main').onSnapshot(s=>{if(s.exists)cfg={...DEF,...s.data()};if(s.exists||!s.metadata?.fromCache)a=1;up()},bad);
- db.collection('readings').onSnapshot(s=>{if(s.metadata?.fromCache&&!s.docs.length)return;R=Object.fromEntries(s.docs.map(d=>d.data()).filter(good).map(r=>[id(r.date,r.slot),{...r,value:num(r.value)}]));b=1;up()},bad)}
+async function boot(){draw();dl={save:({filename,data})=>give(filename,data)};return local()}
 let last=today();setInterval(()=>{if(today()!==last){last=today();view=null;draw()}},30000);
-const h=window.claude?.hot,F=['val','slot','date','time','note'];h?.snapshot?.(()=>({v:view,o:$('dlg').open&&!$('f').hidden?{d:cur.d,s:cur.s,f:Object.fromEntries(F.map(k=>[k,$(k).value]))}:null}));
-const go=d=>{if(d?.v)view=d.v;boot();if(d?.o){const w=setInterval(()=>{if(ready){clearInterval(w);open(d.o.d,d.o.s,d.o.f)}},200)}};
-h?.ready?h.ready(go):go(h?.data);
+boot();
 }</script></body></html>
