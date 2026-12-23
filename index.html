@@ -38,6 +38,7 @@ label{display:block;font-weight:700}.mut{color:var(--mut);font-size:16px}
 #conn{margin-top:12px;font-size:16px}#conn:empty{display:none}
 </style>
 <header class="top"><div class="band" style="padding-block:0"><h1 id="ttl">Rekod gula darah</h1><h2 id="day">Hari ini</h2><p id="prog"></p></div>
+<form class="band" id="first" hidden style="padding-bottom:0"><label for="name1">Nama untuk laporan PDF</label><div class="row" style="margin-top:6px"><input id="name1" class="gr" maxlength="60" autocomplete="off"><button class="go">Simpan nama</button></div></form>
 <div class="band" id="todaybox"><div id="today"></div><p id="conn" role="status">Membuka rekod…</p></div></header>
 <style>
 .nav{justify-content:space-between;flex-wrap:nowrap;margin-bottom:14px}.nav button{padding:0;width:54px;flex:none;font-size:24px}.nav h2{text-align:center}
@@ -58,7 +59,7 @@ label{display:block;font-weight:700}.mut{color:var(--mut);font-size:16px}
 <p class="mut key" id="key"></p><button id="edit" disabled>Ubah jadual ujian</button></section>
 <section class="band"><h2>PDF beberapa minggu</h2><p style="margin:6px 0 14px">Susun atur sama seperti borang klinik, satu muka surat bagi setiap minggu yang ada bacaan.</p>
 <div class="row"><div class="gr"><label for="range">Tempoh</label><select id="range"><option value="1">Minggu yang dipaparkan</option><option value="4">4 minggu hingga minggu ini</option><option value="12">12 minggu hingga minggu ini</option></select></div><button class="go gr" id="pdf2" style="align-self:end" disabled>Simpan PDF</button></div><p id="pdfmsg2" role="status" style="margin-top:10px"></p></section>
-<section class="band"><h2>Tetapan</h2><div class="row" style="margin:12px 0"><div class="gr"><label for="name">Nama pada laporan</label><input id="name" maxlength="60" autocomplete="off" disabled></div><div class="gr"><label for="start">Minggu bermula pada</label><select id="start" disabled></select></div></div>
+<section class="band" id="set" hidden><h2>Tetapan</h2><div class="row" style="margin:12px 0"><div class="gr"><label for="name">Nama pada laporan</label><input id="name" maxlength="60" autocomplete="off" disabled></div><div class="gr"><label for="start">Minggu bermula pada</label><select id="start" disabled></select></div></div>
 <div class="row"><div class="gr"><label for="t1">Had ketika puasa (mmol/L)</label><input id="t1" inputmode="decimal" disabled></div><div class="gr"><label for="t2">Had 2 jam selepas makan (mmol/L)</label><input id="t2" inputmode="decimal" disabled></div></div>
 <p class="mut" id="setmsg" role="status" style="margin-top:10px">Ikut sasaran yang diberi klinik. Had puasa digunakan untuk semua ujian sebelum makan. Had bawah ialah 4.0.</p><h2 style="margin-top:26px">Salinan sandaran</h2><p style="margin:6px 0 14px">Rekod disimpan pada telefon ini sahaja. Simpan sandaran sekali-sekala, atau untuk pindah ke telefon baharu.</p><div class="row"><button class="gr" id="bk">Simpan sandaran</button><button class="gr" id="rs2">Pulihkan sandaran</button><input type="file" id="bf" accept=".json,application/json" hidden></div><p id="bkmsg" role="status" style="margin-top:10px"></p></section>
 <section class="band" hidden><h2>Jika bacaan bawah 4.0</h2><p style="margin:8px 0">1. Terus ambil 15 g gula, contohnya 3 sudu teh gula dalam air atau setengah gelas jus.<br>2. Uji semula selepas 15 minit. Ulang jika masih bawah 4.0.<br>3. Jika tidak sedarkan diri, jangan beri makan atau minum. Hubungi 999.</p>
@@ -101,7 +102,7 @@ function draw(){
  $('ttl').textContent='Rekod gula darah'+(cfg.name?' '+cfg.name:'');$('day').textContent=D[w]+', '+dm(t);
  const list=ORDER.filter(s=>plan(w,s)||R[id(t,s)]);
  $('today').innerHTML=list.map(s=>{const r=R[id(t,s)],k=r&&stat(r.value,s);return r?`<button class="done ${G4(s)}" data-d="${t}" data-s="${s}">${ic(s)}<span>${SN[s]}</span><span class="v ${k}">${esc(fmt(r.value))}<small>${WORD[k]}</small></span></button>`:`<button class="todo ${G4(s)}" data-d="${t}" data-s="${s}" ${ready?'':'disabled'}>${ic(s)}<span>${SN[s]}</span><b>Isi</b></button>`}).join('')||'<p>Tiada ujian dijadualkan hari ini.</p>';
- const dn=list.filter(s=>R[id(t,s)]).length;$('prog').textContent=!ready||!list.length?'':dn===list.length?'Semua ujian hari ini siap':`${dn} daripada ${list.length} ujian siap`;
+ $('first').hidden=!ready||!!cfg.name;const dn=list.filter(s=>R[id(t,s)]).length;$('prog').textContent=!ready||!list.length?'':dn===list.length?'Semua ujian hari ini siap':`${dn} daripada ${list.length} ujian siap`;
  const e=add(view,6);$('wk').textContent=dm(view)+' – '+dm(e);$('next').disabled=view>=startOf(t);
  $('grid').className=editing?'edit':'';
  const hd=f=>D.map((_,i)=>{const d=dateIn(view,i);return`<th class="${d===t?'t':''}">${f(i,dt(d))}</th>`}).join('');
@@ -176,5 +177,9 @@ $('bf').onchange=async()=>{const f=$('bf').files[0];$('bf').value='';if(!f)retur
 if('serviceWorker'in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});navigator.storage?.persist?.().catch(()=>{});
 async function boot(){draw();dl={save:({filename,data})=>give(filename,data)};return local()}
 let last=today();setInterval(()=>{if(today()!==last){last=today();view=null;draw()}},30000);
-boot();
+$('first').onsubmit=e=>{e.preventDefault();const n=$('name1').value.trim();if(n)saveCfg({name:n})};
+// Tetapan dan sandaran hanya muncul apabila alamat berakhir dengan #tetapan
+const showSet=()=>{const on=location.hash==='#tetapan';$('set').hidden=!on;if(on){$('more').open=true;$('set').scrollIntoView()}};
+addEventListener('hashchange',showSet);
+boot();showSet();
 }</script></body></html>
